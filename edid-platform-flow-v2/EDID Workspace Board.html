@@ -1,0 +1,1020 @@
+<!doctype html>
+<html data-theme="light" lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>EDID Workspace</title>
+<link rel="stylesheet" href="colors_and_type.css" />
+<style>
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; padding: 0; }
+  body {
+    background: var(--bg-secondary);
+    color: var(--text-primary);
+    font-family: var(--font-system);
+    font-size: 13px;
+    overflow: hidden;
+  }
+  .app {
+    display: grid;
+    grid-template-rows: 44px 1fr 28px;
+    height: 100vh;
+    min-width: 1024px;
+  }
+
+  .topbar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--bg-primary);
+    border-bottom: 1px solid var(--border-color);
+    padding: 0 10px;
+    overflow: hidden;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 100%;
+    padding-right: 12px;
+    border-right: 1px solid var(--border-color);
+    flex-shrink: 0;
+  }
+  .brand-mark {
+    width: 22px;
+    height: 22px;
+    border-radius: 4px;
+    display: grid;
+    place-items: center;
+    background: var(--accent-color);
+    color: #fff;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 800;
+  }
+  .brand-name { font-weight: 700; white-space: nowrap; }
+  .brand-sub {
+    color: var(--text-tertiary);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    white-space: nowrap;
+  }
+  .context-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 28px;
+    padding: 0 9px;
+    border: 1px solid var(--border-color);
+    border-radius: 5px;
+    background: var(--bg-secondary);
+    color: var(--text-secondary);
+    font-size: 12px;
+    white-space: nowrap;
+  }
+  .context-chip strong { color: var(--text-primary); font-weight: 700; }
+  .topbar-spacer { flex: 1; min-width: 8px; }
+  .avatar {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: #2f6fa7;
+    color: #fff;
+    font-size: 10.5px;
+    font-weight: 800;
+  }
+  .user-chip {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--text-secondary);
+    font-size: 12px;
+    flex-shrink: 0;
+  }
+
+  .workspace {
+    display: grid;
+    grid-template-columns: 56px minmax(680px, 1fr) 320px;
+    min-height: 0;
+    overflow: hidden;
+  }
+  .rail {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 8px 0 10px;
+    background: var(--bg-tertiary);
+    border-right: 1px solid var(--border-color);
+  }
+  .rail-btn {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    width: 100%;
+    height: 50px;
+    border: 0;
+    background: transparent;
+    color: var(--text-tertiary);
+    cursor: pointer;
+    font: inherit;
+    font-size: 9.5px;
+    font-weight: 700;
+    letter-spacing: 0;
+    text-decoration: none;
+    text-transform: none;
+    line-height: 1.1;
+    padding: 0;
+  }
+  .rail-btn:hover {
+    color: var(--text-primary);
+    background: var(--hover-bg);
+  }
+  .rail-btn:focus-visible {
+    outline: 2px solid rgba(91,155,213,0.35);
+    outline-offset: -2px;
+  }
+  .rail-btn.on {
+    background: var(--bg-primary);
+    color: var(--text-primary);
+  }
+  .rail-btn.on::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 8px;
+    bottom: 8px;
+    width: 3px;
+    border-radius: 0 2px 2px 0;
+    background: var(--accent-color);
+  }
+  .rail-spacer { flex: 1; }
+  .rail-btn .ico { width: 18px; height: 18px; flex-shrink: 0; }
+  .ico {
+    width: 18px;
+    height: 18px;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .page {
+    min-height: 0;
+    min-width: 0;
+    overflow-y: auto;
+    background: var(--bg-secondary);
+  }
+  .page-inner {
+    width: min(1180px, calc(100% - 32px));
+    margin: 0 auto;
+    padding: 24px 0 28px;
+  }
+  .hero {
+    display: block;
+    margin-bottom: 18px;
+  }
+  .eyebrow {
+    margin-bottom: 7px;
+    color: var(--accent-color);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.7px;
+    text-transform: uppercase;
+  }
+  h1 {
+    margin: 0;
+    color: var(--text-primary);
+    font-size: 24px;
+    line-height: 1.25;
+    letter-spacing: 0;
+  }
+  .lead {
+    max-width: 660px;
+    margin: 8px 0 0;
+    color: var(--text-secondary);
+    font-size: 13px;
+    line-height: 1.6;
+  }
+
+  .start-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .start-card {
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr) auto;
+    gap: 12px;
+    align-items: start;
+    min-height: 136px;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    background: var(--bg-primary);
+    box-shadow: 0 1px 2px var(--shadow-sm);
+  }
+  .start-card.primary {
+    border-color: rgba(91,155,213,0.35);
+    background: linear-gradient(180deg, rgba(91,155,213,0.055), var(--bg-primary) 72%);
+  }
+  .start-icon {
+    width: 44px;
+    height: 44px;
+    display: grid;
+    place-items: center;
+    border: 1px solid rgba(91,155,213,0.28);
+    border-radius: 8px;
+    background: rgba(91,155,213,0.08);
+    color: var(--accent-color);
+  }
+  .start-copy { min-width: 0; }
+  .start-title {
+    margin: 0;
+    color: var(--text-primary);
+    font-size: 15px;
+    font-weight: 800;
+    line-height: 1.35;
+    letter-spacing: 0;
+  }
+  .start-desc {
+    margin: 6px 0 0;
+    color: var(--text-secondary);
+    font-size: 12.2px;
+    line-height: 1.5;
+  }
+  .route-note {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 22px;
+    margin-top: 10px;
+    padding: 0 8px;
+    border: 1px solid var(--border-color);
+    border-radius: 11px;
+    background: var(--bg-secondary);
+    color: var(--text-secondary);
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    white-space: nowrap;
+  }
+  .start-action {
+    align-self: end;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 120px;
+    height: 32px;
+    padding: 0 12px;
+    border: 1px solid var(--border-color);
+    border-radius: 5px;
+    background: var(--bg-secondary);
+    color: var(--text-primary);
+    font-weight: 800;
+    font-size: 12px;
+    line-height: 1;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .start-action.primary {
+    background: var(--accent-color);
+    border-color: var(--accent-color);
+    color: #fff;
+  }
+
+  .section {
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    background: var(--bg-primary);
+    overflow: hidden;
+    box-shadow: 0 1px 2px var(--shadow-sm);
+  }
+  .section-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 52px;
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--border-color);
+  }
+  .section-title {
+    color: var(--text-primary);
+    font-size: 14px;
+    font-weight: 800;
+  }
+  .section-desc {
+    margin-top: 3px;
+    color: var(--text-secondary);
+    font-size: 11.5px;
+    line-height: 1.4;
+  }
+  .list-tools {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  .search-box {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    width: 230px;
+    height: 30px;
+    padding: 0 9px;
+    border: 1px solid var(--border-color);
+    border-radius: 5px;
+    background: var(--bg-secondary);
+    color: var(--text-tertiary);
+    font-size: 12px;
+  }
+  .project-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+  th {
+    height: 34px;
+    padding: 0 12px;
+    border-bottom: 1px solid var(--border-color);
+    background: var(--bg-secondary);
+    color: var(--text-tertiary);
+    text-align: left;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+  td {
+    padding: 12px;
+    border-bottom: 1px solid var(--border-color);
+    color: var(--text-secondary);
+    font-size: 12px;
+    line-height: 1.35;
+    vertical-align: middle;
+  }
+  tr:last-child td { border-bottom: 0; }
+  tr:hover td { background: rgba(91,155,213,0.04); }
+  .project-name {
+    color: var(--text-primary);
+    font-weight: 800;
+    font-size: 13px;
+  }
+  .project-sub {
+    margin-top: 4px;
+    color: var(--text-tertiary);
+    font-size: 11px;
+  }
+  .mono { font-family: var(--font-mono); color: var(--text-primary); }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 56px;
+    height: 22px;
+    padding: 0 8px;
+    border: 1px solid var(--border-color);
+    border-radius: 11px;
+    background: var(--bg-secondary);
+    color: var(--text-secondary);
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .badge.progress {
+    border-color: rgba(91,155,213,0.3);
+    background: rgba(91,155,213,0.08);
+    color: var(--accent-color);
+  }
+  .badge.editing {
+    border-color: rgba(250,173,20,0.34);
+    background: rgba(250,173,20,0.11);
+    color: #9a6c00;
+  }
+  .badge.done {
+    border-color: rgba(82,196,26,0.3);
+    background: rgba(82,196,26,0.1);
+    color: #2d7a14;
+  }
+  .badge.archive {
+    color: var(--text-tertiary);
+  }
+  .row-action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 72px;
+    height: 28px;
+    border: 1px solid var(--border-color);
+    border-radius: 5px;
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    font-size: 11.5px;
+    font-weight: 800;
+    text-decoration: none;
+  }
+  .row-action:hover { background: var(--hover-bg); }
+
+  .copilot {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+    border-left: 1px solid var(--border-color);
+    background: var(--bg-primary);
+  }
+  .copilot-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 38px;
+    padding: 0 12px;
+    border-bottom: 1px solid var(--border-color);
+    flex-shrink: 0;
+  }
+  .live-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--status-success);
+    box-shadow: 0 0 0 3px rgba(82,196,26,0.18);
+  }
+  .copilot-title {
+    color: var(--text-primary);
+    font-size: 12.5px;
+    font-weight: 800;
+  }
+  .copilot-context {
+    margin-left: auto;
+    color: var(--text-tertiary);
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+  }
+  .copilot-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    border-bottom: 1px solid var(--border-color);
+    flex-shrink: 0;
+  }
+  .copilot-tabs button {
+    height: 34px;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    background: transparent;
+    color: var(--text-secondary);
+    font: inherit;
+    font-size: 11.5px;
+    cursor: pointer;
+  }
+  .copilot-tabs button.on {
+    border-bottom-color: var(--accent-color);
+    color: var(--accent-color);
+    font-weight: 800;
+  }
+  .copilot-body {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 12px;
+  }
+  .copilot-pane { display: none; }
+  .copilot-pane.on { display: block; }
+  .copilot-card {
+    margin-bottom: 10px;
+    padding: 11px;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    background: var(--bg-primary);
+  }
+  .copilot-card.soft { background: var(--bg-secondary); }
+  .copilot-card .label {
+    margin-bottom: 6px;
+    color: var(--text-tertiary);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+  .copilot-card .title {
+    color: var(--text-primary);
+    font-size: 13px;
+    font-weight: 800;
+    line-height: 1.35;
+  }
+  .copilot-card .desc {
+    margin-top: 6px;
+    color: var(--text-secondary);
+    font-size: 11.8px;
+    line-height: 1.5;
+  }
+  .route-list {
+    display: grid;
+    gap: 7px;
+    margin-top: 10px;
+  }
+  .route-item {
+    display: grid;
+    grid-template-columns: 22px 1fr;
+    gap: 7px;
+    align-items: start;
+    padding: 8px;
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    background: var(--bg-secondary);
+  }
+  .route-num {
+    width: 22px;
+    height: 22px;
+    display: grid;
+    place-items: center;
+    border-radius: 5px;
+    background: rgba(91,155,213,0.1);
+    color: var(--accent-color);
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 800;
+  }
+  .route-main {
+    color: var(--text-primary);
+    font-size: 11.8px;
+    font-weight: 800;
+    line-height: 1.35;
+  }
+  .route-sub {
+    margin-top: 3px;
+    color: var(--text-secondary);
+    font-size: 11px;
+    line-height: 1.4;
+  }
+  .quick-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 10px;
+  }
+  .quick-chip {
+    display: inline-flex;
+    align-items: center;
+    min-height: 24px;
+    padding: 4px 8px;
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    background: var(--bg-primary);
+    color: var(--text-secondary);
+    font: inherit;
+    font-size: 11px;
+    line-height: 1.2;
+    cursor: pointer;
+  }
+  .quick-chip:hover { background: var(--hover-bg); color: var(--text-primary); }
+  .chat-line {
+    margin-top: 10px;
+    padding: 9px 10px;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    background: var(--bg-secondary);
+    color: var(--text-secondary);
+    font-size: 11.8px;
+    line-height: 1.5;
+  }
+  .copilot-input {
+    padding: 10px 12px;
+    border-top: 1px solid var(--border-color);
+    background: var(--bg-secondary);
+    flex-shrink: 0;
+  }
+  .input-row {
+    display: grid;
+    grid-template-columns: 1fr 32px;
+    gap: 6px;
+  }
+  .input-row textarea {
+    min-height: 34px;
+    max-height: 74px;
+    resize: none;
+    border: 1px solid var(--border-color);
+    border-radius: 5px;
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    font: inherit;
+    font-size: 12px;
+    line-height: 1.35;
+    padding: 8px;
+  }
+  .send-btn {
+    border: 0;
+    border-radius: 5px;
+    background: var(--accent-color);
+    color: #fff;
+    font-weight: 800;
+  }
+
+  .statusbar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 0 10px;
+    border-top: 1px solid var(--border-color);
+    background: var(--bg-primary);
+    color: var(--text-secondary);
+    font-size: 11px;
+    overflow: hidden;
+  }
+  .sb-spacer { flex: 1; }
+  .sb-item { white-space: nowrap; }
+  .sb-item.ok { color: #2d7a14; }
+
+  @media (max-width: 980px) {
+    body { overflow: auto; }
+    .app { min-width: 0; height: auto; min-height: 100vh; }
+    .workspace { grid-template-columns: 56px minmax(0, 1fr); }
+    .copilot { display: none; }
+    .page-inner { width: calc(100% - 24px); padding-top: 16px; }
+    .start-grid { grid-template-columns: 1fr; }
+    .start-card { grid-template-columns: 44px minmax(0, 1fr); }
+    .start-action { grid-column: 1 / -1; justify-self: start; }
+    .context-chip { display: none; }
+    .search-box { width: 180px; }
+  }
+  @media (max-width: 700px) {
+    body { overflow-x: hidden; }
+    .topbar { gap: 6px; padding: 0 8px; }
+    .brand { min-width: 0; padding-right: 8px; border-right: 0; }
+    .brand-name { max-width: 104px; overflow: hidden; text-overflow: ellipsis; }
+    .brand-sub, .user-chip { display: none; }
+    .workspace { grid-template-columns: 56px minmax(0, 1fr); }
+    .page { overflow-x: hidden; }
+    .page-inner { width: calc(100% - 24px); max-width: 280px; margin-left: 10px; margin-right: auto; }
+    h1 { font-size: 20px; }
+    h1, .lead, .start-desc, .section-desc, .project-sub { overflow-wrap: anywhere; }
+    .lead { font-size: 12.5px; }
+    .start-card {
+      grid-template-columns: 1fr;
+      min-height: 0;
+      padding: 14px;
+    }
+    .start-icon {
+      width: 40px;
+      height: 40px;
+    }
+    .start-action {
+      grid-column: auto;
+      width: 100%;
+    }
+    .section-head {
+      display: grid;
+      grid-template-columns: 1fr;
+      align-items: start;
+    }
+    .list-tools { width: 100%; }
+    .search-box { width: 100%; }
+    .project-table,
+    .project-table tbody,
+    .project-table tr,
+    .project-table td {
+      display: block;
+      width: 100%;
+    }
+    .project-table thead { display: none; }
+    .project-table tbody {
+      display: grid;
+      gap: 8px;
+      padding: 10px;
+    }
+    .project-table tr {
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      background: var(--bg-primary);
+      overflow: hidden;
+    }
+    .project-table td {
+      display: grid;
+      grid-template-columns: 82px 1fr;
+      gap: 8px;
+      padding: 6px 10px;
+      border-bottom: 0;
+    }
+    .project-table td:first-child {
+      display: block;
+      padding-top: 10px;
+    }
+    .project-table td:last-child {
+      display: block;
+      padding-bottom: 10px;
+    }
+    .project-table td:nth-child(2)::before,
+    .project-table td:nth-child(3)::before,
+    .project-table td:nth-child(4)::before,
+    .project-table td:nth-child(5)::before {
+      color: var(--text-tertiary);
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+    }
+    .project-table td:nth-child(2)::before { content: '모델'; }
+    .project-table td:nth-child(3)::before { content: '유형'; }
+    .project-table td:nth-child(4)::before { content: '수정'; }
+    .project-table td:nth-child(5)::before { content: '상태'; }
+    .row-action { width: 100%; }
+    .statusbar .sb-item:nth-child(3) { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">EE</div>
+      <span class="brand-name">EDID Engine</span>
+      <span class="brand-sub">Workspace</span>
+    </div>
+    <div class="context-chip"><span>역할</span><strong>프로젝트 런처</strong></div>
+    <div class="context-chip"><span>프로젝트</span><strong>4개</strong></div>
+    <div class="topbar-spacer"></div>
+    <div class="user-chip"><div class="avatar">JK</div><span>j.kim</span></div>
+  </header>
+
+  <div class="workspace">
+    <nav class="rail" aria-label="주요 화면">
+      <a class="rail-btn on" href="EDID Workspace Board.html" aria-current="page" title="Workspace">
+        <svg class="ico" viewBox="0 0 18 18"><path d="M2 5.5l7-3.5 7 3.5v7L9 16l-7-3.5z"/><path d="M2 5.5L9 9l7-3.5M9 9v7"/></svg>
+        Workspace
+      </a>
+      <a class="rail-btn" href="EDID Project Overview.html" title="Project">
+        <svg class="ico" viewBox="0 0 18 18"><path d="M3 3.5h12v11H3z"/><path d="M5.5 6h7M5.5 9h7M5.5 12h4"/></svg>
+        Project
+      </a>
+      <a class="rail-btn" href="EDID Generation Wizard v2.html" title="Generation">
+        <svg class="ico" viewBox="0 0 18 18"><path d="M9 1.5v15M3 5l6-3.5 6 3.5M3 13l6 3.5 6-3.5"/><circle cx="9" cy="9" r="2.5"/></svg>
+        Generation
+      </a>
+      <a class="rail-btn" href="EDID Unified Editor.html" title="Editor">
+        <svg class="ico" viewBox="0 0 18 18"><path d="M11.5 3.5l3 3-8 8H3.5v-3z"/></svg>
+        Editor
+      </a>
+      <a class="rail-btn" href="EDID Matrix Compare.html" title="Compare">
+        <svg class="ico" viewBox="0 0 18 18"><rect x="2" y="4" width="4" height="10" rx="0.5"/><rect x="12" y="4" width="4" height="10" rx="0.5"/></svg>
+        Compare
+      </a>
+      <a class="rail-btn" href="EDID Tool Center.html" title="Tools">
+        <svg class="ico" viewBox="0 0 18 18"><path d="M11.5 4.5l2 2-7 7-2.5.5.5-2.5zM10.5 5.5L13 8M14 3l1 1"/></svg>
+        Tools
+      </a>
+      <a class="rail-btn" href="EDID Output Center.html" title="Output">
+        <svg class="ico" viewBox="0 0 18 18"><path d="M9 2v9M5.5 7.5L9 11l3.5-3.5M2.5 13v2.5h13V13"/></svg>
+        Output
+      </a>
+      <div class="rail-spacer"></div>
+      <button class="rail-btn" title="Settings">
+        <svg class="ico" viewBox="0 0 18 18"><circle cx="9" cy="9" r="2.5"/><path d="M9 1.5v2M9 14.5v2M1.5 9h2M14.5 9h2"/></svg>
+        Settings
+      </button>
+    </nav>
+
+    <main class="page">
+      <div class="page-inner">
+        <section class="hero" aria-label="Workspace 소개">
+          <div>
+            <div class="eyebrow">Workspace</div>
+            <h1>EDID 프로젝트를 시작하거나 엽니다</h1>
+            <p class="lead">새 EDID 제품군은 Generation에서 만들고, 기존 프로젝트와 이미 추가된 프로젝트는 Project에서 자료와 DDC 현황을 먼저 확인합니다. 이 화면은 분석이나 검증을 하지 않는 가벼운 시작점입니다.</p>
+          </div>
+        </section>
+
+        <section class="start-grid" aria-label="프로젝트 시작 행동">
+          <article class="start-card primary">
+            <div class="start-icon">
+              <svg class="ico" viewBox="0 0 18 18"><path d="M9 2v14M2 9h14"/></svg>
+            </div>
+            <div class="start-copy">
+              <h2 class="start-title">새 프로젝트 생성</h2>
+              <p class="start-desc">새 모델의 EDID 제품군을 만들 때 사용합니다. 프로젝트명, 모델명, 사양서, 기준 EDID 세트, 생성 범위는 Generation에서 입력합니다.</p>
+              <span class="route-note">다음 화면: Generation</span>
+            </div>
+            <a class="start-action primary" href="EDID Generation Wizard v2.html">생성 시작</a>
+          </article>
+
+          <article class="start-card">
+            <div class="start-icon">
+              <svg class="ico" viewBox="0 0 18 18"><path d="M3 4.5h4l1.2 1.5H15v8.5H3z"/><path d="M3 6h12"/></svg>
+            </div>
+            <div class="start-copy">
+              <h2 class="start-title">기존 프로젝트 불러오기</h2>
+              <p class="start-desc">저장된 프로젝트 파일이나 작업 폴더를 열어 프로젝트 자료와 DDC 현황을 먼저 확인합니다. 수정은 Project에서 Editor로 이동해 진행합니다.</p>
+              <span class="route-note">다음 화면: Project</span>
+            </div>
+            <a class="start-action" href="EDID Project Overview.html">불러오기</a>
+          </article>
+        </section>
+
+        <section class="section" aria-label="내 프로젝트">
+          <div class="section-head">
+            <div>
+              <div class="section-title">내 프로젝트</div>
+              <div class="section-desc">이미 추가한 프로젝트를 선택하면 Project에서 자료와 DDC 현황을 확인합니다.</div>
+            </div>
+            <div class="list-tools">
+              <div class="search-box" aria-label="프로젝트 검색">
+                <svg class="ico" viewBox="0 0 18 18"><circle cx="7.5" cy="7.5" r="4.5"/><path d="M11 11l4 4"/></svg>
+                <span>프로젝트 검색</span>
+              </div>
+            </div>
+          </div>
+          <table class="project-table">
+            <colgroup>
+              <col style="width: 34%" />
+              <col style="width: 16%" />
+              <col style="width: 15%" />
+              <col style="width: 14%" />
+              <col style="width: 13%" />
+              <col style="width: 8%" />
+            </colgroup>
+            <thead>
+              <tr>
+                <th>프로젝트</th>
+                <th>모델</th>
+                <th>유형</th>
+                <th>마지막 수정</th>
+                <th>상태</th>
+                <th>열기</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>
+                  <div class="project-name">G93SC EDID</div>
+                  <div class="project-sub">기존 G93SC DDC 세트 확인과 수정</div>
+                </td>
+                <td><span class="mono">LS49G93SC</span></td>
+                <td>기존 편집</td>
+                <td><span class="mono">2026-05-21 15:20</span></td>
+                <td><span class="badge editing">편집 중</span></td>
+                <td><a class="row-action" href="EDID Project Overview.html">열기</a></td>
+              </tr>
+              <tr>
+                <td>
+                  <div class="project-name">G95SC 신규 EDID</div>
+                  <div class="project-sub">신규 모델 전체 EDID 제품군 생성 중</div>
+                </td>
+                <td><span class="mono">LS49G95SC</span></td>
+                <td>신규 생성</td>
+                <td><span class="mono">2026-05-21 14:05</span></td>
+                <td><span class="badge progress">생성 중</span></td>
+                <td><a class="row-action" href="EDID Project Overview.html">열기</a></td>
+              </tr>
+              <tr>
+                <td>
+                  <div class="project-name">G80HS EDID</div>
+                  <div class="project-sub">검증 전달 완료 프로젝트</div>
+                </td>
+                <td><span class="mono">LS32HG800ES</span></td>
+                <td>기존 편집</td>
+                <td><span class="mono">2026-05-18 18:42</span></td>
+                <td><span class="badge done">검증 완료</span></td>
+                <td><a class="row-action" href="EDID Project Overview.html">열기</a></td>
+              </tr>
+              <tr>
+                <td>
+                  <div class="project-name">G90XF EDID</div>
+                  <div class="project-sub">이전 프로젝트 보관본</div>
+                </td>
+                <td><span class="mono">LS27FG900</span></td>
+                <td>기존 편집</td>
+                <td><span class="mono">2026-04-30 10:12</span></td>
+                <td><span class="badge archive">보관</span></td>
+                <td><a class="row-action" href="EDID Project Overview.html">열기</a></td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+
+      </div>
+    </main>
+
+    <aside class="copilot" aria-label="EDID Co-Pilot">
+      <div class="copilot-head">
+        <span class="live-dot"></span>
+        <span class="copilot-title">EDID Co-Pilot</span>
+        <span class="copilot-context">Workspace</span>
+      </div>
+      <div class="copilot-tabs" aria-label="Co-Pilot tabs">
+        <button type="button" data-tab="alerts" aria-selected="false">Alerts</button>
+        <button type="button" data-tab="guide" aria-selected="false">Guide</button>
+        <button class="on" type="button" data-tab="chat" aria-selected="true">Chat</button>
+      </div>
+      <div class="copilot-body">
+        <section class="copilot-pane" data-pane="guide">
+          <div class="copilot-card soft">
+            <div class="label">Guide</div>
+            <div class="title">프로젝트 시작 경로</div>
+            <div class="desc">새 EDID 제품군은 Generation에서 만들고, 기존 프로젝트는 Project에서 자료와 DDC 현황을 먼저 확인합니다.</div>
+            <div class="route-list">
+              <div class="route-item">
+                <div class="route-num">1</div>
+                <div>
+                  <div class="route-main">새 프로젝트 생성</div>
+                  <div class="route-sub">Generation에서 프로젝트 정보와 생성 범위를 정합니다.</div>
+                </div>
+              </div>
+              <div class="route-item">
+                <div class="route-num">2</div>
+                <div>
+                  <div class="route-main">기존 프로젝트 불러오기</div>
+                  <div class="route-sub">Project에서 자료와 DDC 현황을 확인한 뒤 필요한 화면으로 이동합니다.</div>
+                </div>
+              </div>
+              <div class="route-item">
+                <div class="route-num">3</div>
+                <div>
+                  <div class="route-main">내 프로젝트 열기</div>
+                  <div class="route-sub">선택한 프로젝트도 Project에서 시작합니다.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="copilot-pane" data-pane="alerts">
+          <div class="copilot-card">
+            <div class="label">Alerts</div>
+            <div class="title">프로젝트 선택 전</div>
+            <div class="desc">아직 EDID 분석이나 Tool 검산을 시작하지 않았습니다. 프로젝트를 만든 뒤 후속 화면에서 사양서, DDC, field/byte 근거를 확인합니다.</div>
+          </div>
+          <div class="copilot-card soft">
+            <div class="label">Status</div>
+            <div class="title">Workspace는 분석을 시작하지 않음</div>
+            <div class="desc">확인 필요 항목, Matrix, Tool 계산 근거는 프로젝트 진입 후 Project / Editor / Compare에서 확인합니다.</div>
+          </div>
+        </section>
+
+        <section class="copilot-pane on" data-pane="chat">
+          <div class="copilot-card">
+            <div class="label">Chat</div>
+            <div class="title">무엇을 시작할까요?</div>
+            <div class="desc">프로젝트 생성, 기존 프로젝트 불러오기, 최근 프로젝트 찾기처럼 시작 경로를 물어볼 수 있습니다.</div>
+            <div class="quick-list">
+              <button class="quick-chip" type="button">새 모델 프로젝트 만들기</button>
+              <button class="quick-chip" type="button">기존 프로젝트 현황 보기</button>
+              <button class="quick-chip" type="button">최근 프로젝트 찾기</button>
+            </div>
+            <div class="chat-line">예: “G95SC 신규 EDID 프로젝트를 만들고 싶어”라고 입력하면 Generation으로 시작할지 안내합니다.</div>
+          </div>
+        </section>
+      </div>
+      <div class="copilot-input">
+        <div class="input-row">
+          <textarea aria-label="Co-Pilot 질문" placeholder="프로젝트 시작 방법을 물어보세요"></textarea>
+          <button class="send-btn" type="button">↗</button>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <footer class="statusbar">
+    <span class="sb-item ok">Workspace 준비됨</span>
+    <span class="sb-item">새 프로젝트 생성 -> Generation</span>
+    <span class="sb-item">기존/추가 프로젝트 -> Project</span>
+    <span class="sb-spacer"></span>
+    <span class="sb-item">프로젝트 런처</span>
+  </footer>
+</div>
+<script>
+  (() => {
+    const tabs = Array.from(document.querySelectorAll('.copilot-tabs [data-tab]'));
+    const panes = Array.from(document.querySelectorAll('.copilot-pane[data-pane]'));
+    const input = document.querySelector('.copilot-input textarea');
+
+    function activateCopilotTab(name, updateHash = true) {
+      tabs.forEach((tab) => {
+        const isActive = tab.dataset.tab === name;
+        tab.classList.toggle('on', isActive);
+        tab.setAttribute('aria-selected', String(isActive));
+      });
+      panes.forEach((pane) => {
+        pane.classList.toggle('on', pane.dataset.pane === name);
+      });
+      if (updateHash) {
+        history.replaceState(null, '', `#copilot-${name}`);
+      }
+      if (name === 'chat' && input) {
+        input.placeholder = '프로젝트 시작 방법을 물어보세요';
+        input.focus({ preventScroll: true });
+      }
+    }
+
+    tabs.forEach((tab) => {
+      tab.addEventListener('click', () => activateCopilotTab(tab.dataset.tab));
+    });
+
+    const hashMatch = window.location.hash.match(/^#copilot-(alerts|guide|chat)$/);
+    if (hashMatch) {
+      activateCopilotTab(hashMatch[1], false);
+    }
+  })();
+</script>
+</body>
+</html>

@@ -1,0 +1,266 @@
+/*
+ * Temply Design System — Colors & Type
+ * Mirrors the runtime tokens defined in web/src/index.css plus the
+ * accent palette pulled from page-level CSS (App.css, Header.css, ProfilePage.css).
+ *
+ * USAGE
+ *   <link rel="stylesheet" href="colors_and_type.css">
+ *   <body data-theme="light">  (or "dark")
+ */
+
+@import url('https://fonts.googleapis.com/css2?family=Allura&display=swap');
+
+:root {
+  /* === Surface / neutrals (light) === */
+  --bg-primary:        #ffffff;
+  --bg-secondary:      #f8f9fa;
+  --bg-tertiary:       #f0f0f0;
+  --card-bg:           #ffffff;
+  --header-bg:         #ffffff;
+
+  --text-primary:      #333333;
+  --text-secondary:    #666666;
+  --text-tertiary:     #999999;
+
+  --border-color:        #e0e0e0;
+  --border-color-light:  #e8e8e8;
+  --header-border:       rgba(0, 0, 0, 0.06);
+
+  --shadow-sm: rgba(0, 0, 0, 0.04);
+  --shadow-md: rgba(0, 0, 0, 0.08);
+  --shadow-lg: rgba(0, 0, 0, 0.15);
+
+  --hover-bg:  rgba(0, 0, 0, 0.04);
+  --active-bg: rgba(0, 0, 0, 0.05);
+
+  /* === Brand accent (steel-blue / Samsung-ish) === */
+  --accent-color:      #5B9BD5;   /* primary accent / dimensioning */
+  --accent-hover:      #4A90E2;
+  --logo-blue:         #5ba8d0;   /* T and y in the wordmark */
+  --logo-blue-hover:   #4a9fc9;
+  --logo-blue-pale:    #87CEEB;
+  --connection-color:  var(--text-primary);
+
+  /* === Functional / per-feature accents (from App.css gradients) === */
+  --feature-template:    #003a8c;   /* deep navy   - Template / Profile */
+  --feature-template-2:  #002c5c;
+  --feature-migration:   #8b0000;   /* deep red    - Bulk Migration */
+  --feature-migration-2: #6b0000;
+  --feature-chat:        #5b21b6;   /* deep purple - AI Chat */
+  --feature-chat-2:      #4c1d95;
+  --feature-storage:     #2d5016;   /* deep green  - Storage */
+  --feature-storage-2:   #1f350f;
+  --feature-statistics:  #0d9488;   /* teal        - Statistics */
+  --feature-dimensioning:#5B9BD5;   /* steel blue  - Dimensioning */
+  --feature-dimensioning-2:#4A90E2;
+
+  /* === State / status === */
+  --status-success:    #52c41a;
+  --status-success-2:  #73d13d;
+  --status-warning:    #faad14;
+  --status-warning-2:  #f59e0b;
+  --status-danger:     #ff4d4f;
+  --status-danger-2:   #ef4444;
+  --status-info:       #1890ff;
+
+  /* CSV / Excel green (from CSV preview chrome) */
+  --csv-green:         #1d6f42;
+  --csv-green-2:       #217346;
+
+  /* Tech tags (dimensioning cell tags) */
+  --tag-lte:           rgb(251, 229, 214);
+  --tag-nr:            rgb(199, 233, 253);
+  --tag-yang:          #2244cc;
+
+  /* === Type === */
+  --font-system: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Inter',
+                 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', 'Fira Sans',
+                 'Droid Sans', 'Helvetica Neue', sans-serif;
+  --font-ui:     'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  --font-script: 'Allura', cursive;
+  --font-mono:   ui-monospace, SFMono-Regular, source-code-pro, Menlo, Monaco,
+                 Consolas, 'Courier New', monospace;
+
+  /* Sizes - derived from the live app */
+  --fs-logo:        36px;
+  --fs-display:     40px;
+  --fs-h1:          32px;
+  --fs-h2:          22px;
+  --fs-h3:          18px;
+  --fs-body-lg:     17px;
+  --fs-body:        15px;
+  --fs-body-sm:     14px;
+  --fs-caption:     12px;
+  --fs-tiny:        10px;
+
+  --lh-tight: 1.25;
+  --lh-base:  1.6;
+  --lh-loose: 1.8;
+
+  /* Radii */
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-pill: 999px;
+
+  /* Spacing - 4-pt scale */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 50px;
+  --space-16: 70px;
+
+  /* Layout */
+  --header-h: 90px;
+  --rail-w:   58px;
+  --chat-w:  560px;
+}
+
+[data-theme='dark'] {
+  --bg-primary:    #1a1a1a;
+  --bg-secondary:  #252525;
+  --bg-tertiary:   #2d2d2d;
+  --card-bg:       #252525;
+  --header-bg:     #1a1a1a;
+
+  --text-primary:   #e5e5e5;
+  --text-secondary: #b3b3b3;
+  --text-tertiary:  #808080;
+
+  --border-color:        #606060;
+  --border-color-light:  #505050;
+  --header-border:       rgba(255, 255, 255, 0.1);
+
+  --shadow-sm: rgba(0, 0, 0, 0.3);
+  --shadow-md: rgba(0, 0, 0, 0.5);
+  --shadow-lg: rgba(0, 0, 0, 0.7);
+
+  --hover-bg:  rgba(255, 255, 255, 0.08);
+  --active-bg: rgba(255, 255, 255, 0.12);
+
+  --accent-color: #5B9BD5;
+  --accent-hover: #6BAFE5;
+}
+
+/* =====================================================================
+ * Semantic primitives
+ * ===================================================================== */
+
+body, .ds-body {
+  font-family: var(--font-system);
+  font-size: var(--fs-body);
+  line-height: var(--lh-base);
+  color: var(--text-primary);
+  background: var(--bg-primary);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+h1, .ds-h1 {
+  font-family: var(--font-system);
+  font-size: var(--fs-h1);
+  font-weight: 700;
+  line-height: var(--lh-tight);
+  letter-spacing: -0.4px;
+  color: var(--text-primary);
+  margin: 0;
+}
+
+h2, .ds-h2 {
+  font-family: var(--font-system);
+  font-size: var(--fs-h2);
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--text-primary);
+  margin: 0;
+}
+
+h3, .ds-h3 {
+  font-family: var(--font-system);
+  font-size: var(--fs-h3);
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--text-primary);
+  margin: 0;
+}
+
+p, .ds-p {
+  font-family: var(--font-system);
+  font-size: var(--fs-body);
+  line-height: var(--lh-loose);
+  color: var(--text-secondary);
+  margin: 0 0 var(--space-3) 0;
+}
+
+small, .ds-small, .ds-meta {
+  font-size: var(--fs-caption);
+  color: var(--text-tertiary);
+  line-height: var(--lh-base);
+}
+
+code, kbd, pre, .ds-code {
+  font-family: var(--font-mono);
+  font-size: 13px;
+}
+
+.ds-kbd {
+  display: inline-block;
+  padding: 2px 6px;
+  font-size: 11px;
+  font-family: var(--font-mono);
+  border: 1px solid var(--border-color-light);
+  border-radius: var(--radius-xs);
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+}
+
+/* The Temply wordmark - drop on any element */
+.ds-wordmark {
+  font-family: var(--font-script);
+  font-size: var(--fs-logo);
+  font-weight: 500;
+  letter-spacing: 0.5px;
+  color: var(--text-primary);
+  display: inline-block;
+  line-height: 1;
+}
+.ds-wordmark .t,
+.ds-wordmark .y {
+  color: var(--logo-blue);
+}
+
+/* Nav item */
+.ds-nav-item {
+  font-family: var(--font-ui);
+  font-size: var(--fs-body-lg);
+  font-weight: 500;
+  letter-spacing: 0.2px;
+  color: var(--text-secondary);
+  padding: 8px 12px 20px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  position: relative;
+}
+.ds-nav-item.active {
+  color: var(--text-primary);
+  font-weight: 600;
+  background: var(--active-bg);
+}
+.ds-nav-item.active::after {
+  content: '';
+  position: absolute;
+  bottom: 4px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #3b82f6;
+}

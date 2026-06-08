@@ -1,0 +1,24 @@
+# Local backup snapshots
+backup/
+docs/backups/
+edid-platform-flow-v2/backups/
+GRAPH/*.bak-*
+**/*.before*.md
+**/*.bak
+**/*.tmp
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Local runtime / cache
+.cache/
+.tmp/
+node_modules/
+
+# Local raw project knowledge files
+Knowledge/
+
+# Accidental nested local clone/repo
+edid-tool-ui/

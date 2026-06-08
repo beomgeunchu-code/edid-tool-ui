@@ -1,0 +1,677 @@
+<!doctype html>
+<html data-theme="light" lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>DDC 항목 차이 비교</title>
+<link rel="stylesheet" href="colors_and_type.css" />
+<style>
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; padding: 0; }
+  body {
+    background: var(--bg-secondary);
+    color: var(--text-primary);
+    font-family: var(--font-system);
+    font-size: 13px;
+    overflow: hidden;
+  }
+  .app { display: grid; grid-template-rows: 44px 1fr 28px; height: 100vh; min-width: 1280px; }
+
+  .topbar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--bg-primary);
+    border-bottom: 1px solid var(--border-color);
+    padding: 0 10px;
+    font-size: 12.5px;
+    overflow: hidden;
+  }
+  .brand { display: flex; align-items: center; gap: 8px; padding-right: 10px; border-right: 1px solid var(--border-color); height: 100%; flex-shrink: 0; }
+  .brand-mark { width: 22px; height: 22px; border-radius: 4px; background: var(--accent-color); color: #fff; display: grid; place-items: center; font-family: var(--font-mono); font-size: 11px; font-weight: 700; }
+  .brand-name { font-weight: 600; white-space: nowrap; }
+  .brand-sub { color: var(--text-tertiary); font-family: var(--font-mono); font-size: 11px; }
+  .selector { display: inline-flex; align-items: center; gap: 6px; min-width: 0; max-width: 205px; border: 1px solid var(--border-color); border-radius: 5px; background: var(--bg-secondary); padding: 4px 8px; height: 28px; font-size: 12px; }
+  .selector .label { color: var(--text-tertiary); font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.5px; flex-shrink: 0; }
+  .selector .val { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--font-mono); font-weight: 600; }
+  .topbar-spacer { flex: 1; min-width: 8px; }
+  .tb-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 28px; padding: 0 10px; border: 1px solid var(--border-color); background: var(--bg-primary); border-radius: 5px; font: inherit; font-size: 12px; cursor: pointer; color: var(--text-primary); text-decoration: none; white-space: nowrap; flex-shrink: 0; }
+  .tb-btn:hover { background: var(--hover-bg); }
+  .tb-btn.primary { background: var(--accent-color); color: #fff; border-color: var(--accent-color); }
+  .tb-btn.primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+  .divider-v { width: 1px; height: 22px; background: var(--border-color); flex-shrink: 0; }
+  .avatar { width: 24px; height: 24px; border-radius: 50%; background: linear-gradient(135deg, #5b9bd5, #4a90e2); color: #fff; display: grid; place-items: center; font-size: 10.5px; font-weight: 700; }
+  .user-chip { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--text-secondary); flex-shrink: 0; }
+
+  .workspace { display: grid; grid-template-columns: 56px 268px minmax(650px, 1fr) 360px; min-height: 0; overflow: hidden; }
+  .rail { background: var(--bg-tertiary); border-right: 1px solid var(--border-color); display: flex; flex-direction: column; padding: 8px 0 10px; gap: 2px; }
+  .rail-btn { width: 100%; height: 50px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; border: 0; background: transparent; cursor: pointer; color: var(--text-tertiary); position: relative; font: inherit; font-size: 9.5px; font-weight: 700; letter-spacing: 0; text-transform: none; text-decoration: none; line-height: 1.1; padding: 0; }
+  .rail-btn .ico { width: 18px; height: 18px; flex-shrink: 0; }
+  .rail-btn:hover { color: var(--text-primary); background: var(--hover-bg); }
+  .rail-btn:focus-visible { outline: 2px solid rgba(91,155,213,0.35); outline-offset: -2px; }
+  .rail-btn.on { color: var(--text-primary); background: var(--bg-primary); }
+  .rail-btn.on::before { content: ''; position: absolute; left: 0; top: 8px; bottom: 8px; width: 3px; background: var(--accent-color); border-radius: 0 2px 2px 0; }
+  .rail-spacer { flex: 1; }
+  .ico { stroke: currentColor; fill: none; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+
+  .panel { min-height: 0; min-width: 0; background: var(--bg-primary); border-right: 1px solid var(--border-color); display: flex; flex-direction: column; }
+  .panel-head { height: 36px; padding: 0 12px; display: flex; align-items: center; gap: 8px; border-bottom: 1px solid var(--border-color); flex-shrink: 0; }
+  .panel-title { font-size: 11px; text-transform: uppercase; letter-spacing: 0.7px; color: var(--text-tertiary); font-weight: 700; }
+  .panel-note { margin-left: auto; font-family: var(--font-mono); font-size: 10px; color: var(--text-tertiary); }
+  .set-list { padding: 10px; overflow-y: auto; min-height: 0; }
+  .search-box { height: 30px; border: 1px solid var(--border-color); border-radius: 5px; background: var(--bg-secondary); display: flex; align-items: center; gap: 8px; padding: 0 9px; color: var(--text-secondary); margin-bottom: 10px; }
+  .search-box span { font-family: var(--font-mono); font-size: 11px; color: var(--text-primary); }
+  .nav-section-label { margin: 14px 0 6px; font-size: 10px; text-transform: uppercase; letter-spacing: 0.7px; color: var(--text-tertiary); font-weight: 700; }
+  .set-row { display: grid; grid-template-columns: 18px 1fr auto; align-items: center; gap: 7px; min-height: 30px; padding: 5px 7px; border-radius: 5px; color: var(--text-secondary); cursor: pointer; }
+  .set-row:hover { background: var(--hover-bg); color: var(--text-primary); }
+  .set-row.on { background: rgba(91,155,213,0.12); color: var(--text-primary); }
+  .set-row .name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; }
+  .set-row .meta { font-family: var(--font-mono); font-size: 10px; color: var(--text-tertiary); white-space: nowrap; }
+  .dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
+  .dot.ok { background: var(--status-success); }
+  .dot.warn { background: var(--status-warning); }
+  .dot.info { background: var(--accent-color); }
+  .legend { border: 1px solid var(--border-color); border-radius: 7px; background: var(--bg-secondary); padding: 9px; margin-top: 8px; }
+  .legend-row { display: flex; align-items: center; gap: 7px; min-height: 24px; color: var(--text-secondary); font-size: 11.5px; }
+
+  .board { min-width: 0; min-height: 0; overflow-y: auto; background: var(--bg-secondary); }
+  .board-inner { padding: 12px; }
+  .board-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; margin-bottom: 10px; }
+  .board-title h1 { margin: 0; font-size: 18px; line-height: 1.2; letter-spacing: 0; }
+  .board-title p { margin: 4px 0 0; color: var(--text-secondary); font-size: 12px; line-height: 1.45; }
+  .status-pills { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+  .status-pill { display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px; border: 1px solid var(--border-color); border-radius: 13px; background: var(--bg-primary); color: var(--text-secondary); font-size: 11px; font-family: var(--font-mono); white-space: nowrap; }
+  .summary-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 10px; }
+  .summary-card { background: var(--bg-primary); border: 1px solid var(--border-color); border-radius: 7px; padding: 12px; min-height: 84px; }
+  .summary-card .kicker { font-size: 10px; color: var(--text-tertiary); text-transform: uppercase; letter-spacing: 0.7px; font-weight: 700; margin-bottom: 6px; }
+  .summary-card .value { font-family: var(--font-mono); font-size: 22px; font-weight: 700; line-height: 1; color: var(--text-primary); }
+  .summary-card .value.ok { color: #2d8a13; }
+  .summary-card .value.warn { color: #b88810; }
+  .summary-card p { margin: 8px 0 0; color: var(--text-secondary); font-size: 11.5px; line-height: 1.45; }
+  .scope-bar { display: flex; align-items: center; gap: 8px; background: var(--bg-primary); border: 1px solid var(--border-color); border-radius: 7px 7px 0 0; padding: 8px 10px; }
+  .scope-label { font-size: 10px; color: var(--text-tertiary); text-transform: uppercase; letter-spacing: 0.7px; font-weight: 700; }
+  .chip { display: inline-flex; align-items: center; gap: 5px; height: 22px; padding: 0 8px; border: 1px solid var(--border-color); border-radius: 11px; background: var(--bg-secondary); color: var(--text-secondary); font-size: 11px; white-space: nowrap; }
+  .chip.on { color: var(--accent-color); border-color: rgba(91,155,213,0.45); background: rgba(91,155,213,0.08); }
+
+  .matrix-section { background: var(--bg-primary); border: 1px solid var(--border-color); border-top: 0; border-radius: 0 0 7px 7px; overflow: hidden; }
+  .matrix-toolbar { display: flex; align-items: flex-start; gap: 8px 12px; padding: 10px 12px; border-bottom: 1px solid var(--border-color); flex-wrap: wrap; }
+  .matrix-copy { flex: 1 1 420px; min-width: 320px; }
+  .matrix-copy .eyebrow { color: var(--text-tertiary); font-size: 10px; text-transform: uppercase; letter-spacing: 0.7px; font-weight: 700; }
+  .matrix-copy .main { margin-top: 2px; font-size: 13px; font-weight: 600; color: var(--text-primary); }
+  .matrix-copy .sub { margin-top: 2px; font-size: 11.5px; color: var(--text-secondary); }
+  .work-actions { flex: 1 1 100%; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; justify-content: flex-start; }
+  .badge { display: inline-flex; align-items: center; height: 20px; padding: 0 7px; border-radius: 10px; border: 1px solid var(--border-color); background: var(--bg-secondary); font-family: var(--font-mono); font-size: 10px; color: var(--text-secondary); white-space: nowrap; }
+  .badge.ok { background: rgba(82,196,26,0.12); border-color: rgba(82,196,26,0.30); color: #2d8a13; }
+  .badge.warn { background: rgba(250,173,20,0.12); border-color: rgba(250,173,20,0.35); color: #9a6c00; }
+  .badge.info { background: rgba(91,155,213,0.12); border-color: rgba(91,155,213,0.30); color: var(--accent-color); }
+  .small-btn { display: inline-flex; align-items: center; justify-content: center; gap: 5px; height: 28px; padding: 0 10px; border: 1px solid var(--border-color); border-radius: 5px; background: var(--bg-primary); color: var(--text-primary); font: inherit; font-size: 11.5px; cursor: pointer; text-decoration: none; white-space: nowrap; }
+  .small-btn:hover { background: var(--hover-bg); }
+  .small-btn.primary { background: var(--accent-color); color: #fff; border-color: var(--accent-color); }
+
+  .table-scroll { width: 100%; overflow-x: auto; }
+  table { border-collapse: collapse; table-layout: fixed; }
+  .compare-table { min-width: 1660px; width: 1660px; }
+  th { height: 34px; background: var(--bg-secondary); color: var(--text-tertiary); font-size: 10px; text-transform: uppercase; letter-spacing: 0.5px; text-align: left; border-bottom: 1px solid var(--border-color); padding: 0 8px; }
+  td { border-bottom: 1px solid var(--border-color); border-right: 1px solid var(--border-color); padding: 8px; vertical-align: middle; color: var(--text-secondary); font-size: 11.5px; line-height: 1.35; }
+  tr:hover td { background: rgba(91,155,213,0.04); }
+  tr.selected td { background: rgba(91,155,213,0.10); }
+  .item-col { width: 170px; }
+  .rule-col { width: 156px; }
+  .ddc-col { width: 116px; }
+  .judge-col { width: 150px; }
+  .item-name { font-weight: 700; color: var(--text-primary); font-size: 12px; }
+  .item-sub { margin-top: 4px; color: var(--text-tertiary); font-size: 10.5px; }
+  .mono { font-family: var(--font-mono); color: var(--text-primary); }
+  .cell-muted { color: var(--text-tertiary); font-family: var(--font-mono); }
+  .cell-ok { color: #2d8a13; font-family: var(--font-mono); font-weight: 700; }
+  .cell-warn { color: #9a6c00; font-family: var(--font-mono); font-weight: 700; }
+  .judge { display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: 11px; border: 1px solid var(--border-color); font-family: var(--font-mono); font-size: 10px; font-weight: 700; white-space: nowrap; }
+  .judge.intent { color: var(--accent-color); background: rgba(91,155,213,0.10); border-color: rgba(91,155,213,0.30); }
+  .judge.same { color: #2d8a13; background: rgba(82,196,26,0.12); border-color: rgba(82,196,26,0.30); }
+  .judge.review { color: #9a6c00; background: rgba(250,173,20,0.12); border-color: rgba(250,173,20,0.35); }
+  .judge.suspect { color: #c62929; background: rgba(255,77,79,0.10); border-color: rgba(255,77,79,0.30); }
+  .group-row td { background: var(--bg-secondary); color: var(--text-tertiary); font-family: var(--font-mono); font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; padding: 7px 10px; }
+  .field-path { font-family: var(--font-mono); color: var(--text-primary); font-weight: 700; font-size: 11.5px; }
+
+  .right-panel { background: var(--bg-primary); border-left: 1px solid var(--border-color); display: flex; flex-direction: column; min-height: 0; min-width: 0; }
+  .copilot-head-bar { display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 12px; border-bottom: 1px solid var(--border-color); flex-shrink: 0; }
+  .copilot-head-bar .title { font-weight: 600; color: var(--text-primary); font-size: 12px; }
+  .copilot-head-bar .live-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--status-success); box-shadow: 0 0 0 3px rgba(82,196,26,0.18); }
+  .copilot-head-bar .ctx { margin-left: auto; font-family: var(--font-mono); font-size: 10.5px; color: var(--text-tertiary); }
+  .copilot-tabs { display: flex; border-bottom: 1px solid var(--border-color); background: var(--bg-primary); flex-shrink: 0; }
+  .copilot-tabs button { flex: 1; border: 0; background: transparent; padding: 9px 0; font: inherit; font-size: 11.5px; color: var(--text-secondary); cursor: pointer; border-bottom: 2px solid transparent; display: inline-flex; align-items: center; justify-content: center; gap: 5px; }
+  .copilot-tabs button.on { color: var(--accent-color); border-bottom-color: var(--accent-color); font-weight: 600; }
+  .copilot-tabs .count-badge { background: var(--bg-tertiary); color: var(--text-secondary); font-family: var(--font-mono); font-size: 10px; padding: 0 5px; border-radius: 8px; height: 16px; display: inline-grid; place-items: center; min-width: 18px; font-weight: 700; }
+  .copilot-tabs button.on .count-badge { background: var(--accent-color); color: #fff; }
+  .copilot-body { flex: 1; overflow-y: auto; padding: 10px; min-height: 0; }
+  .cop-pane { display: none; }
+  .cop-pane.on { display: block; }
+  .chat-bubble { max-width: 92%; padding: 9px 10px; border-radius: 8px; font-size: 12px; line-height: 1.5; margin-bottom: 8px; word-wrap: break-word; }
+  .chat-bubble.user { background: var(--accent-color); color: #fff; margin-left: auto; border-bottom-right-radius: 2px; }
+  .chat-bubble.ai { background: var(--bg-secondary); border: 1px solid var(--border-color); border-bottom-left-radius: 2px; }
+  .chat-bubble.ai .src-chip { display: inline-block; font-family: var(--font-mono); font-size: 10px; padding: 1px 5px; background: var(--bg-tertiary); border-radius: 3px; margin-right: 4px; color: var(--text-secondary); }
+  .alert { border: 1px solid var(--border-color); border-radius: 6px; margin-bottom: 8px; background: var(--bg-primary); overflow: hidden; }
+  .alert.warn { border-left: 3px solid var(--status-warning); }
+  .alert.info { border-left: 3px solid var(--status-info); }
+  .alert.ok { border-left: 3px solid var(--status-success); }
+  .alert.suspect { border-left: 3px solid var(--status-danger); }
+  .alert-head { padding: 9px 10px 8px; display: flex; align-items: flex-start; gap: 8px; }
+  .alert-icon { width: 18px; height: 18px; border-radius: 4px; display: grid; place-items: center; flex-shrink: 0; font-size: 11px; font-weight: 700; color: #fff; margin-top: 1px; }
+  .alert.warn .alert-icon { background: var(--status-warning); }
+  .alert.info .alert-icon { background: var(--status-info); }
+  .alert.ok .alert-icon { background: var(--status-success); }
+  .alert.suspect .alert-icon { background: var(--status-danger); }
+  .alert-title { font-size: 12.5px; font-weight: 600; color: var(--text-primary); line-height: 1.3; flex: 1; }
+  .alert-tag { font-family: var(--font-mono); font-size: 9.5px; font-weight: 700; padding: 1px 5px; border-radius: 3px; text-transform: uppercase; letter-spacing: 0.4px; color: var(--text-tertiary); background: var(--bg-tertiary); flex-shrink: 0; }
+  .alert-body { padding: 0 10px 10px; font-size: 11.5px; line-height: 1.5; color: var(--text-secondary); }
+  .alert-actions { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 10px 10px; }
+  .alert.defect-card { border-left-color: var(--status-warning); }
+  .defect-card .defect-source { display: block; margin-top: 2px; color: var(--text-tertiary); font-size: 10.5px; font-weight: 400; line-height: 1.35; }
+  .defect-grid { display: grid; grid-template-columns: 82px 1fr; gap: 4px 8px; margin-top: 7px; }
+  .defect-grid .k { color: var(--text-tertiary); font-size: 10px; font-weight: 700; letter-spacing: 0; }
+  .defect-grid .v { color: var(--text-primary); font-size: 11.5px; line-height: 1.4; }
+  .tool-card { border: 1px solid var(--border-color); border-radius: 6px; background: var(--bg-primary); overflow: hidden; margin-bottom: 8px; }
+  .tool-card-head { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-bottom: 1px solid var(--border-color); background: var(--bg-secondary); }
+  .tool-name { font-family: var(--font-mono); font-size: 11.5px; font-weight: 700; color: var(--text-primary); }
+  .tool-state { margin-left: auto; font-family: var(--font-mono); font-size: 10px; color: #2d8a13; }
+  .tool-grid { display: grid; grid-template-columns: 86px 1fr; gap: 4px 8px; padding: 9px 10px; font-size: 11.5px; }
+  .tool-grid .k { color: var(--text-tertiary); text-transform: uppercase; font-size: 9.5px; font-weight: 700; letter-spacing: 0.4px; }
+  .tool-grid .v { color: var(--text-primary); font-family: var(--font-mono); line-height: 1.35; }
+  .chat-prompt { border-top: 1px solid var(--border-color); padding: 10px; background: var(--bg-secondary); flex-shrink: 0; }
+  .quick { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 8px; }
+  .quick button { border: 1px solid var(--border-color); background: var(--bg-primary); color: var(--text-secondary); border-radius: 12px; padding: 4px 8px; font: inherit; font-size: 11px; cursor: pointer; }
+  .input-row { display: grid; grid-template-columns: 1fr 30px; gap: 6px; }
+  .input-row textarea { resize: none; min-height: 34px; max-height: 76px; border: 1px solid var(--border-color); border-radius: 5px; background: var(--bg-primary); color: var(--text-primary); font: inherit; font-size: 12px; padding: 8px 9px; outline: none; }
+  .send { border: 0; border-radius: 5px; background: var(--accent-color); color: #fff; display: grid; place-items: center; cursor: pointer; }
+  .statusbar { display: flex; align-items: stretch; background: var(--bg-primary); border-top: 1px solid var(--border-color); font-size: 11.5px; color: var(--text-secondary); padding: 0 6px; overflow: hidden; }
+  .sb-item { display: inline-flex; align-items: center; gap: 6px; padding: 0 10px; height: 100%; white-space: nowrap; }
+  .sb-item.ok { color: #2d8a13; }
+  .sb-item.warn { color: #b88810; }
+  .sb-item.info { color: var(--accent-color); }
+  .sb-spacer { flex: 1; }
+  .sb-divider { align-self: center; width: 1px; height: 14px; background: var(--border-color); }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">EE</div>
+      <span class="brand-name">EDID Engine</span>
+      <span class="brand-sub">v4.2.1</span>
+    </div>
+    <div class="topbar-spacer"></div>
+    <div class="user-chip"><div class="avatar">JK</div><span>j.kim</span></div>
+  </header>
+
+  <div class="workspace">
+    <nav class="rail" aria-label="주요 화면">
+      <a class="rail-btn" href="EDID Workspace Board.html" title="Workspace">
+        <svg class="ico" viewBox="0 0 18 18"><path d="M2 5.5l7-3.5 7 3.5v7L9 16l-7-3.5z"/><path d="M2 5.5L9 9l7-3.5M9 9v7"/></svg>
+        Workspace
+      </a>
+      <a class="rail-btn" href="EDID Project Overview.html" title="Project">
+        <svg class="ico" viewBox="0 0 18 18"><path d="M3 3.5h12v11H3z"/><path d="M5.5 6h7M5.5 9h7M5.5 12h4"/></svg>
+        Project
+      </a>
+      <a class="rail-btn" href="EDID Generation Wizard v2.html" title="Generation">
+        <svg class="ico" viewBox="0 0 18 18"><path d="M9 1.5v15M3 5l6-3.5 6 3.5M3 13l6 3.5 6-3.5"/><circle cx="9" cy="9" r="2.5"/></svg>
+        Generation
+      </a>
+      <a class="rail-btn" href="EDID Unified Editor.html" title="Editor">
+        <svg class="ico" viewBox="0 0 18 18"><path d="M11.5 3.5l3 3-8 8H3.5v-3z"/></svg>
+        Editor
+      </a>
+      <a class="rail-btn on" href="EDID Matrix Compare.html" aria-current="page" title="Compare">
+        <svg class="ico" viewBox="0 0 18 18"><rect x="2" y="4" width="4" height="10" rx="0.5"/><rect x="12" y="4" width="4" height="10" rx="0.5"/></svg>
+        Compare
+      </a>
+      <a class="rail-btn" href="EDID Tool Center.html" title="Tools">
+        <svg class="ico" viewBox="0 0 18 18"><path d="M11.5 4.5l2 2-7 7-2.5.5.5-2.5zM10.5 5.5L13 8M14 3l1 1"/></svg>
+        Tools
+      </a>
+      <a class="rail-btn" href="EDID Output Center.html" title="Output">
+        <svg class="ico" viewBox="0 0 18 18"><path d="M9 2v9M5.5 7.5L9 11l3.5-3.5M2.5 13v2.5h13V13"/></svg>
+        Output
+      </a>
+      <div class="rail-spacer"></div>
+      <button class="rail-btn" title="Settings">
+        <svg class="ico" viewBox="0 0 18 18"><circle cx="9" cy="9" r="2.5"/><path d="M9 1.5v2M9 14.5v2M1.5 9h2M14.5 9h2"/></svg>
+        Settings
+      </button>
+    </nav>
+
+    <aside class="panel">
+      <div class="panel-head">
+        <span class="panel-title">비교 대상</span>
+        <span class="panel-note">9 DDC</span>
+      </div>
+      <div class="set-list">
+        <div class="search-box">
+          <svg class="ico" width="14" height="14" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/></svg>
+          <span>HDMI1 EDID 모드</span>
+        </div>
+
+        <div class="nav-section-label">포트 기준</div>
+        <div class="set-row on">
+          <span class="dot warn"></span>
+          <span class="name">HDMI1 EDID 모드</span>
+          <span class="meta">9 DDC</span>
+        </div>
+        <div class="set-row">
+          <span class="dot warn"></span>
+          <span class="name">HDMI2 EDID 모드</span>
+          <span class="meta">9 DDC</span>
+        </div>
+        <div class="set-row">
+          <span class="dot ok"></span>
+          <span class="name">DP EDID 모드</span>
+          <span class="meta">9 DDC</span>
+        </div>
+
+        <div class="nav-section-label">EDID 모드 묶음</div>
+        <div class="set-row">
+          <span class="dot info"></span>
+          <span class="name">PBP 해상도 묶음</span>
+          <span class="meta">3</span>
+        </div>
+        <div class="set-row">
+          <span class="dot info"></span>
+          <span class="name">PIP 묶음</span>
+          <span class="meta">3</span>
+        </div>
+        <div class="set-row">
+          <span class="dot warn"></span>
+          <span class="name">VRR 묶음</span>
+          <span class="meta">2</span>
+        </div>
+        <div class="set-row">
+          <span class="dot ok"></span>
+          <span class="name">사용자 선택</span>
+          <span class="meta">N</span>
+        </div>
+
+        <div class="nav-section-label">판단 기준</div>
+        <div class="legend">
+          <div class="legend-row"><span class="judge intent">의도된 차이</span></div>
+          <div class="legend-row"><span class="judge review">확인 필요</span></div>
+          <div class="legend-row"><span class="judge same">동일 유지</span></div>
+          <div class="legend-row"><span class="judge suspect">의심 차이</span></div>
+        </div>
+      </div>
+    </aside>
+
+    <main class="board">
+      <div class="board-inner">
+        <div class="board-head">
+          <div class="board-title">
+            <h1>DDC 항목 차이 비교</h1>
+            <p>여러 DDC의 EDID 항목 차이를 의도된 차이와 확인 필요 차이로 분리합니다.</p>
+          </div>
+          <div class="status-pills">
+            <span class="status-pill"><span class="dot ok"></span>DDC 9개 비교</span>
+            <span class="status-pill"><span class="dot warn"></span>확인 필요 항목 6개</span>
+            <span class="status-pill">기준: EDID 항목 차이</span>
+          </div>
+        </div>
+
+        <section class="summary-grid" id="vrr-vrroff">
+          <div class="summary-card">
+            <div class="kicker">의도된 차이</div>
+            <div class="value ok">8</div>
+            <p>Product ID, Timing, HDR/FreeSync/VRR/DSC 차이는 사양서상 의도된 변형 차이입니다.</p>
+          </div>
+          <div class="summary-card">
+            <div class="kicker">확인 필요 차이</div>
+            <div class="value warn">6</div>
+            <p>Block, HF-VSDB, AMD VSDB, VIC, ALLM, 검증 이력은 기준 해석이 필요한 항목입니다.</p>
+          </div>
+          <div class="summary-card">
+            <div class="kicker">의심 차이</div>
+            <div class="value">0</div>
+            <p>Monitor Name, Chromaticity, Checksum처럼 같아야 하는 항목의 이상 차이는 없습니다.</p>
+          </div>
+        </section>
+
+        <div class="scope-bar">
+          <span class="scope-label">기본 보기</span>
+          <span class="chip on">HDMI1 9 DDC</span>
+          <span class="chip on">확인 필요 항목 6개</span>
+          <span class="chip">PBP 3</span>
+          <span class="chip">PIP 3</span>
+          <span class="chip">VRR 2</span>
+          <span class="chip">Base / CTA / DisplayID</span>
+        </div>
+
+        <section class="matrix-section" id="compare-matrix">
+          <div class="matrix-toolbar">
+            <div class="matrix-copy">
+              <div class="eyebrow">현재 비교 범위</div>
+              <div class="main">HDMI1 EDID 모드 9개 - 확인 필요 항목 중심</div>
+              <div class="sub">중앙 Matrix는 실제 DDC 항목 차이만 보여주고, 체크리스트 기준과 과거 결함 사례는 Co-Pilot 보조 해석으로 분리합니다.</div>
+            </div>
+            <div class="work-actions">
+              <span class="badge ok">DDC 9개</span>
+              <span class="badge info">18개 항목</span>
+              <span class="badge warn">확인 필요 6개</span>
+              <button class="small-btn primary">확인 필요 항목만 보기</button>
+              <a class="small-btn" href="EDID Unified Editor.html">선택 항목 Editor에서 확인</a>
+            </div>
+          </div>
+
+          <div class="table-scroll">
+            <table class="compare-table" aria-label="HDMI1 all variants multi DDC compare matrix">
+              <thead>
+                <tr>
+                  <th class="item-col">EDID 항목</th>
+                  <th class="rule-col">비교 기준</th>
+                  <th class="ddc-col">H1-1.4</th>
+                  <th class="ddc-col">PBP1680</th>
+                  <th class="ddc-col">PBP2560</th>
+                  <th class="ddc-col">PBP3440</th>
+                  <th class="ddc-col">PIP480</th>
+                  <th class="ddc-col">PIP720</th>
+                  <th class="ddc-col">PIP MAIN</th>
+                  <th class="ddc-col">VRR</th>
+                  <th class="ddc-col">VRROFF</th>
+                  <th class="judge-col">판단</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr class="group-row"><td colspan="12">Base Block</td></tr>
+                <tr class="selected">
+                  <td><div class="field-path">Base.Product ID</div><div class="item-sub">EDID 모드별 PID</div></td>
+                  <td><span class="mono">사양서 + DDC</span></td>
+                  <td class="mono">745B</td><td class="mono">745D</td><td class="mono">745E</td><td class="mono">745F</td><td class="mono">7460</td><td class="mono">7461</td><td class="mono">7462</td><td class="mono">7463</td><td class="mono">749B</td>
+                  <td><span class="judge intent">의도된 차이</span></td>
+                </tr>
+                <tr>
+                  <td><div class="field-path">Base.Monitor Name</div><div class="item-sub">13 byte 모델명</div></td>
+                  <td><span class="mono">DDC 값</span></td>
+                  <td class="mono">LS49G93SC</td><td class="mono">동일</td><td class="mono">동일</td><td class="mono">동일</td><td class="mono">동일</td><td class="mono">동일</td><td class="mono">동일</td><td class="mono">동일</td><td class="mono">동일</td>
+                  <td><span class="judge same">동일 유지</span></td>
+                </tr>
+                <tr>
+                  <td><div class="field-path">Base.Chromaticity</div><div class="item-sub">RGB/W 색좌표</div></td>
+                  <td><span class="mono">DDC 값</span></td>
+                  <td class="mono">동일</td><td class="mono">동일</td><td class="mono">동일</td><td class="mono">동일</td><td class="mono">동일</td><td class="mono">동일</td><td class="mono">동일</td><td class="mono">동일</td><td class="mono">동일</td>
+                  <td><span class="judge same">동일 유지</span></td>
+                </tr>
+                <tr>
+                  <td><div class="field-path">Base.Screen Size</div><div class="item-sub">H/V 크기</div></td>
+                  <td><span class="mono">DDC 값</span></td>
+                  <td class="mono">70/40</td><td class="mono">동일</td><td class="mono">동일</td><td class="mono">동일</td><td class="mono">동일</td><td class="mono">동일</td><td class="mono">동일</td><td class="mono">동일</td><td class="mono">동일</td>
+                  <td><span class="judge same">동일 유지</span></td>
+                </tr>
+                <tr>
+                  <td><div class="field-path">Base.Established Timing</div><div class="item-sub">기본 Timing 묶음</div></td>
+                  <td><span class="mono">DDC 값</span></td>
+                  <td class="mono">공통</td><td class="mono">공통</td><td class="mono">공통</td><td class="mono">공통</td><td class="mono">공통</td><td class="mono">공통</td><td class="mono">공통</td><td class="mono">공통</td><td class="mono">공통</td>
+                  <td><span class="judge same">동일 유지</span></td>
+                </tr>
+                <tr>
+                  <td><div class="field-path">Base.Extension Count</div><div class="item-sub">Extension Flag</div></td>
+                  <td><span class="mono">DDC 값</span></td>
+                  <td class="mono">1</td><td class="mono">1</td><td class="mono">1</td><td class="mono">1</td><td class="mono">1</td><td class="mono">1</td><td class="mono">2</td><td class="cell-warn">3</td><td class="cell-warn">3</td>
+                  <td><span class="judge review">확인 필요</span></td>
+                </tr>
+
+                <tr class="group-row"><td colspan="12">CTA Extension</td></tr>
+                <tr>
+                  <td><div class="field-path">CTA.Native DTD</div><div class="item-sub">대표 Timing</div></td>
+                  <td><span class="mono">사양서 + DDC</span></td>
+                  <td class="mono">3840x1080 60</td><td class="mono">1680x1440 60</td><td class="mono">2560x1440 60</td><td class="mono">3440x1440 60</td><td class="mono">720x480 60</td><td class="mono">1280x720 60</td><td class="mono">5120x1440 120</td><td class="mono">5120x1440 120</td><td class="mono">5120x1440 120</td>
+                  <td><span class="judge intent">의도된 차이</span></td>
+                </tr>
+                <tr>
+                  <td><div class="field-path">CTA.HF-VSDB</div><div class="item-sub">FRL / ALLM / VRR Flag</div></td>
+                  <td><span class="mono">DDC 값</span></td>
+                  <td class="cell-muted">-</td><td class="cell-muted">-</td><td class="cell-muted">-</td><td class="cell-warn">FRL 이력</td><td class="cell-muted">-</td><td class="cell-muted">-</td><td class="cell-ok">DSC 경로</td><td class="cell-warn">VRR O</td><td class="cell-warn">VRR X</td>
+                  <td><span class="judge review">확인 필요</span></td>
+                </tr>
+                <tr>
+                  <td><div class="field-path">CTA.Video Data VIC</div><div class="item-sub">VIC97 / VIC118</div></td>
+                  <td><span class="mono">DDC 값</span></td>
+                  <td class="cell-muted">없음</td><td class="cell-muted">없음</td><td class="cell-muted">없음</td><td class="cell-muted">없음</td><td class="cell-muted">없음</td><td class="cell-muted">없음</td><td class="cell-muted">없음</td><td class="cell-warn">확인</td><td class="cell-warn">확인</td>
+                  <td><span class="judge review">확인 필요</span></td>
+                </tr>
+                <tr>
+                  <td><div class="field-path">CTA.HDR Static</div><div class="item-sub">EOTF / luminance</div></td>
+                  <td><span class="mono">DDC 값</span></td>
+                  <td class="mono">X</td><td class="mono">X</td><td class="mono">X</td><td class="mono">X</td><td class="mono">X</td><td class="mono">X</td><td class="mono">X</td><td class="cell-ok">O</td><td class="cell-ok">O</td>
+                  <td><span class="judge intent">의도된 차이</span></td>
+                </tr>
+                <tr>
+                  <td><div class="field-path">CTA.AMD VSDB</div><div class="item-sub">FreeSync / MCCS</div></td>
+                  <td><span class="mono">DDC 값</span></td>
+                  <td class="mono">X</td><td class="mono">X</td><td class="mono">X</td><td class="mono">X</td><td class="mono">X</td><td class="mono">X</td><td class="mono">X</td><td class="cell-ok">FreeSync O</td><td class="cell-warn">MCCS E9?</td>
+                  <td><span class="judge review">확인 필요</span></td>
+                </tr>
+                <tr>
+                  <td><div class="field-path">CTA.DSC / YCbCr420</div><div class="item-sub">DSC 지원</div></td>
+                  <td><span class="mono">DDC 값</span></td>
+                  <td class="mono">X</td><td class="mono">X</td><td class="mono">X</td><td class="mono">X</td><td class="mono">X</td><td class="mono">X</td><td class="cell-ok">O</td><td class="cell-ok">O</td><td class="cell-ok">O</td>
+                  <td><span class="judge intent">의도된 차이</span></td>
+                </tr>
+
+                <tr class="group-row"><td colspan="12">DisplayID Extension</td></tr>
+                <tr>
+                  <td><div class="field-path">DisplayID.Product Type</div><div class="item-sub">Display Type</div></td>
+                  <td><span class="mono">DDC 값</span></td>
+                  <td class="cell-muted">-</td><td class="cell-muted">-</td><td class="cell-muted">-</td><td class="cell-muted">-</td><td class="cell-muted">-</td><td class="cell-muted">-</td><td class="cell-ok">단독</td><td class="cell-ok">단독</td><td class="cell-ok">단독</td>
+                  <td><span class="judge review">확인 필요</span></td>
+                </tr>
+                <tr>
+                  <td><div class="field-path">DisplayID.5120x1440@240</div><div class="item-sub">고주사율 Timing</div></td>
+                  <td><span class="mono">사양서 + DDC</span></td>
+                  <td class="cell-muted">-</td><td class="cell-muted">-</td><td class="cell-muted">-</td><td class="cell-muted">-</td><td class="cell-muted">-</td><td class="cell-muted">-</td><td class="cell-muted">-</td><td class="cell-ok">O</td><td class="cell-ok">O</td>
+                  <td><span class="judge intent">의도된 차이</span></td>
+                </tr>
+                <tr>
+                  <td><div class="field-path">DisplayID.Block Count</div><div class="item-sub">DisplayID 추가 Block</div></td>
+                  <td><span class="mono">DDC 값</span></td>
+                  <td class="cell-muted">-</td><td class="cell-muted">-</td><td class="cell-muted">-</td><td class="cell-muted">-</td><td class="cell-muted">-</td><td class="cell-muted">-</td><td class="mono">1</td><td class="cell-warn">2</td><td class="cell-warn">2</td>
+                  <td><span class="judge review">확인 필요</span></td>
+                </tr>
+
+                <tr class="group-row"><td colspan="12">File / 검증 이력</td></tr>
+                <tr>
+                  <td><div class="field-path">File.Checksum</div><div class="item-sub">전체 Block</div></td>
+                  <td><span class="mono">Checksum 확인</span></td>
+                  <td class="cell-ok">OK</td><td class="cell-ok">OK</td><td class="cell-ok">OK</td><td class="cell-ok">OK</td><td class="cell-ok">OK</td><td class="cell-ok">OK</td><td class="cell-ok">OK</td><td class="cell-ok">OK</td><td class="cell-ok">OK</td>
+                  <td><span class="judge same">동일 유지</span></td>
+                </tr>
+                <tr>
+                  <td><div class="field-path">검증이력.History Hint</div><div class="item-sub">검증 이력 표시</div></td>
+                  <td><span class="mono">검증 전달 메모</span></td>
+                  <td class="cell-muted">-</td><td class="cell-muted">-</td><td class="cell-muted">-</td><td class="cell-warn">PBP DET</td><td class="cell-warn">720x576 제거</td><td class="cell-muted">-</td><td class="cell-warn">HF-EEODB</td><td class="cell-muted">-</td><td class="cell-warn">VRR enable off</td>
+                  <td><span class="judge review">확인 필요</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <aside class="right-panel">
+      <div class="copilot-head-bar">
+        <svg class="ico" width="14" height="14" viewBox="0 0 16 16" style="color: var(--accent-color);"><circle cx="8" cy="8" r="5.5"/><circle cx="6" cy="7" r="0.6" fill="currentColor"/><circle cx="10" cy="7" r="0.6" fill="currentColor"/><path d="M5.5 10q1.5 1.2 2.5 1.2T10.5 10"/></svg>
+        <span class="title">EDID Co-Pilot</span>
+        <span class="live-dot" title="Live compare context"></span>
+        <span class="ctx">HDMI1 · 9 DDC</span>
+      </div>
+      <div class="copilot-tabs">
+        <button class="on" data-cop="alerts">Alerts <span class="count-badge">4</span></button>
+        <button data-cop="guide">Guide</button>
+        <button data-cop="chat">Chat</button>
+      </div>
+
+      <div class="copilot-body">
+        <div class="cop-pane on" data-pane-cop="alerts">
+          <div class="chat-bubble ai">
+            <span class="src-chip">Co-Pilot</span>
+            HDMI1 9개 DDC를 Base / CTA / DisplayID / File 단위로 비교했습니다. 중앙 Matrix는 실제 EDID 항목 차이를 보여주고, 체크리스트 기준은 각 차이의 의미를 해석하는 보조 근거로만 사용합니다.
+          </div>
+          <article class="alert warn">
+            <div class="alert-head">
+              <div class="alert-icon">!</div>
+              <div class="alert-title">항목 차이 우선 검토</div>
+              <span class="alert-tag">DDC</span>
+            </div>
+            <div class="alert-body">
+              Product ID, Native DTD, HDR/FreeSync/VRR/DSC는 변형 목적에 맞는 차이로 보입니다. 의심 차이는 없고, Extension Count와 DisplayID Block Count만 출력 기준 확인 대상으로 남습니다.
+            </div>
+            <div class="alert-actions">
+              <button class="small-btn primary">확인 필요 항목만 보기</button>
+              <button class="small-btn">동일 유지 항목 보기</button>
+            </div>
+          </article>
+          <article class="alert info">
+            <div class="alert-head">
+              <div class="alert-icon">i</div>
+              <div class="alert-title">기준 해석이 필요한 항목</div>
+              <span class="alert-tag">RULE</span>
+            </div>
+            <div class="alert-body">
+              CTA.AMD VSDB의 VRROFF 차이는 항목 값만 보면 정상 OFF처럼 보입니다. Co-Pilot은 체크리스트 #14를 붙여 MCCS VCP Code E9 확인을 추가 검증 포인트로 제안합니다.
+            </div>
+            <div class="alert-actions">
+              <button class="small-btn primary">AMD VSDB 행 보기</button>
+              <button class="small-btn">기준 확인하기</button>
+            </div>
+          </article>
+          <article class="alert info defect-card">
+            <div class="alert-head">
+              <div class="alert-icon">i</div>
+              <div class="alert-title">과거 유사 사례<span class="defect-source">1년간 제품개발 이슈 중 EDID 연관 사례 73건 기준</span></div>
+              <span class="alert-tag">VRR/HDR</span>
+            </div>
+            <div class="alert-body">
+              <div class="defect-grid">
+                <span class="k">유사 사례</span><span class="v">VRR 11건 / HDR 8건 / Capability 28건</span>
+                <span class="k">연관 EDID 항목</span><span class="v">HF-VSDB, AMD VSDB, HDR Static Metadata, DTD</span>
+                <span class="k">과거 증상</span><span class="v">VRR/VRROFF 차이가 정상처럼 보이나 출력 기준에서 추가 확인 발생</span>
+                <span class="k">과거 원인</span><span class="v">EDID 모드별 capability bit 유지/제거 기준 혼선</span>
+                <span class="k">추천 확인</span><span class="v">MCCS E9, AMD VSDB, HDR/DSC 유지 여부, 출력 보류 메모</span>
+              </div>
+            </div>
+            <div class="alert-actions">
+              <button class="small-btn">유사 사례 보기</button>
+              <button class="small-btn primary">검증 항목에 추가</button>
+              <button class="small-btn">검증 전달 메모에 남기기</button>
+            </div>
+          </article>
+          <article class="alert ok">
+            <div class="alert-head">
+              <div class="alert-icon">✓</div>
+              <div class="alert-title">동일 유지 항목 정상</div>
+              <span class="alert-tag">BASE</span>
+            </div>
+            <div class="alert-body">
+              Monitor Name, Chromaticity, Screen Size, Established Timing, Checksum은 9개 DDC에서 동일하게 유지됩니다. 변형별로 달라지면 의심 차이로 분류할 후보입니다.
+            </div>
+            <div class="alert-actions">
+              <button class="small-btn primary">Base 항목 보기</button>
+              <button class="small-btn">Checksum 보기</button>
+            </div>
+          </article>
+        </div>
+
+        <div class="cop-pane" data-pane-cop="guide">
+          <div class="chat-bubble ai">
+            <span class="src-chip">Co-Pilot</span>
+            Compare에서는 중앙 Matrix의 실제 항목 차이를 먼저 보고, Co-Pilot은 의도된 차이/확인 필요 차이/출력 전 확인 항목으로 해석합니다. 계산기 화면처럼 보이지 않도록 비교 결과와 해석 기준을 분리합니다.
+          </div>
+          <div class="tool-card">
+            <div class="tool-card-head">
+              <span class="tool-name">EDID 항목 차이 확인</span>
+              <span class="tool-state">완료</span>
+            </div>
+            <div class="tool-grid">
+              <span class="k">비교 범위</span><span class="v">HDMI1 9 DDC</span>
+              <span class="k">확인 결과</span><span class="v">Base / CTA / DisplayID / File 항목 차이</span>
+              <span class="k">EDID 위치</span><span class="v">PID / DTD / Feature / Extension</span>
+              <span class="k">상태</span><span class="v">의심 차이 0개</span>
+            </div>
+          </div>
+          <div class="tool-card">
+            <div class="tool-card-head">
+              <span class="tool-name">Co-Pilot 해석 기준</span>
+              <span class="tool-state">보조</span>
+            </div>
+            <div class="tool-grid">
+              <span class="k">#1</span><span class="v">Extension Count / Block 구조 해석</span>
+              <span class="k">#4</span><span class="v">Base.Product ID 차이 정상 판정</span>
+              <span class="k">#14</span><span class="v">CTA.AMD VSDB의 VRROFF MCCS E9 확인</span>
+              <span class="k">#22</span><span class="v">CTA.HF-VSDB의 ALLM unchecked 확인</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="cop-pane" data-pane-cop="chat">
+          <div class="chat-bubble user">HDMI1 9개 DDC를 비교하면 어떤 항목이 핵심이야?</div>
+          <div class="chat-bubble ai">
+            <span class="src-chip">Co-Pilot</span>
+            Base에서는 Product ID만 변형별로 달라지고 Monitor Name, Chromaticity, Screen Size는 동일 유지입니다. CTA에서는 Native DTD, HDR/FreeSync/VRR/DSC가 변형 목적에 맞게 갈라집니다. DisplayID는 PIP MAIN, VRR, VRROFF 계열에서만 핵심입니다.
+          </div>
+          <div class="chat-bubble ai">
+            <span class="src-chip">Tool 기준</span>
+            EDID 항목 차이 확인 결과는 의심 차이 0건입니다. 체크리스트는 중앙 비교의 주제가 아니라, Extension Count, AMD VSDB, HF-VSDB처럼 해석이 필요한 항목에 붙는 보조 기준입니다.
+          </div>
+        </div>
+      </div>
+
+      <div class="chat-prompt">
+        <div class="quick">
+          <button>Base 항목 보기</button>
+          <button>CTA 차이 보기</button>
+          <button>DisplayID 보기</button>
+        </div>
+        <div class="input-row">
+          <textarea placeholder="Co-Pilot에게 물어보세요 - “CTA.AMD VSDB 차이를 체크리스트 관점으로 해석해줘”"></textarea>
+          <button class="send" title="Send"><svg class="ico" width="12" height="12" viewBox="0 0 12 12"><path d="M2 6l8-4-3 4 3 4z"/></svg></button>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <footer class="statusbar">
+    <span class="sb-item ok">HDMI1 9 DDC 비교</span>
+    <span class="sb-divider"></span>
+    <span class="sb-item info">EDID 항목 차이 Matrix</span>
+    <span class="sb-divider"></span>
+    <span class="sb-item warn">기준 해석 필요 6개</span>
+    <span class="sb-spacer"></span>
+    <span class="sb-item" style="font-family:var(--font-mono); font-size:10.5px;">출처: G93SC 사양서 + DDC 항목 + 체크리스트 기준</span>
+  </footer>
+</div>
+
+<script>
+  document.querySelectorAll('.copilot-tabs button').forEach((button) => {
+    button.addEventListener('click', () => {
+      document.querySelectorAll('.copilot-tabs button').forEach((item) => item.classList.remove('on'));
+      button.classList.add('on');
+      const target = button.dataset.cop;
+      document.querySelectorAll('[data-pane-cop]').forEach((pane) => {
+        pane.classList.toggle('on', pane.dataset.paneCop === target);
+      });
+    });
+  });
+
+  document.querySelectorAll('.set-row').forEach((row) => {
+    row.addEventListener('click', () => {
+      document.querySelectorAll('.set-row').forEach((item) => item.classList.remove('on'));
+      row.classList.add('on');
+    });
+  });
+
+  document.querySelectorAll('tbody tr').forEach((row) => {
+    row.addEventListener('click', () => {
+      document.querySelectorAll('tbody tr').forEach((item) => item.classList.remove('selected'));
+      row.classList.add('selected');
+    });
+  });
+</script>
+</body>
+</html>
